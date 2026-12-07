@@ -1,0 +1,1583 @@
+{
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "ppk-prometheus-exporter",
+    "project": "default",
+    "createdAt": "2026-12-07T00:00:00Z",
+    "updatedAt": "2026-12-07T00:00:00Z",
+    "version": 0
+  },
+  "spec": {
+    "display": {
+      "name": "Pumpkin / ppk-prometheus-exporter",
+      "description": "Server health, tick performance, players, worlds, activity and exporter metrics from the ppk-prometheus-exporter Pumpkin plugin."
+    },
+    "duration": "6h",
+    "refreshInterval": "15s",
+    "variables": [
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "name": "job",
+          "display": {
+            "name": "Prometheus job",
+            "description": "Job that scrapes ppk-prometheus-exporter."
+          },
+          "allowMultiple": false,
+          "allowAllValue": true,
+          "customAllValue": ".*",
+          "defaultValue": "$__all",
+          "plugin": {
+            "kind": "PrometheusLabelValuesVariable",
+            "spec": {
+              "labelName": "job",
+              "matchers": [
+                "minecraft_server_info"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "name": "instance",
+          "display": {
+            "name": "Exporter instance",
+            "description": "Pumpkin server the dashboard reads metrics from."
+          },
+          "allowMultiple": false,
+          "allowAllValue": true,
+          "customAllValue": ".*",
+          "defaultValue": "$__all",
+          "plugin": {
+            "kind": "PrometheusLabelValuesVariable",
+            "spec": {
+              "labelName": "instance",
+              "matchers": [
+                "minecraft_server_info{job=~\"$job\"}"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "panels": {
+      "players_online": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Players online",
+            "description": "Players currently connected to the server."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sparkline": {
+                "width": 1
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum(minecraft_server_players_online{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "players_max": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Player slots",
+            "description": "Configured maximum number of players."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sparkline": {
+                "width": 1
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "max(minecraft_server_players_max{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "tps": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "TPS",
+            "description": "Effective ticks per second. Green means a healthy 19.5+ TPS."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sparkline": {
+                "width": 1
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "defaultColor": "green",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": 0
+                  },
+                  {
+                    "color": "orange",
+                    "value": 15
+                  },
+                  {
+                    "color": "green",
+                    "value": 19.5
+                  }
+                ]
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "max(minecraft_server_tps{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "mspt": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "MSPT",
+            "description": "Rolling average milliseconds per tick. 50 ms is one full tick budget."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "milliseconds",
+                "decimalPlaces": 2
+              },
+              "sparkline": {
+                "width": 1
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "defaultColor": "green",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": 0
+                  },
+                  {
+                    "color": "orange",
+                    "value": 40
+                  },
+                  {
+                    "color": "red",
+                    "value": 50
+                  }
+                ]
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "avg(minecraft_mspt_milliseconds{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "uptime": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Uptime",
+            "description": "Seconds since the server started ticking."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "seconds",
+                "decimalPlaces": 0
+              },
+              "sparkline": {
+                "width": 1
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "max(minecraft_server_uptime_seconds{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "worlds": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Worlds",
+            "description": "Number of loaded worlds."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sparkline": {
+                "width": 1
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "max(minecraft_server_worlds{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "tps_over_time": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "TPS over time",
+            "description": "Server tick rate. Pumpkin's TPS can read above 20 shortly after startup or when idle."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "decimal",
+                  "decimalPlaces": 0
+                },
+                "min": 0,
+                "max": 22
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "minecraft_server_tps{job=~\"$job\",instance=~\"$instance\"}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "mspt_over_time": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "MSPT over time",
+            "description": "Rolling average tick duration in milliseconds."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "milliseconds",
+                  "decimalPlaces": 2
+                },
+                "min": 0
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "minecraft_mspt_milliseconds{job=~\"$job\",instance=~\"$instance\"}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "tick_quantiles": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Tick duration quantiles",
+            "description": "p50, p95 and p99 tick duration derived from the exporter's tick-duration histogram."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "seconds",
+                  "decimalPlaces": 3
+                },
+                "min": 0
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "histogram_quantile(0.50, sum by (le) (rate(minecraft_server_tick_duration_seconds_bucket{job=~\"$job\",instance=~\"$instance\"}[5m])))",
+                    "seriesNameFormat": "p50"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "histogram_quantile(0.95, sum by (le) (rate(minecraft_server_tick_duration_seconds_bucket{job=~\"$job\",instance=~\"$instance\"}[5m])))",
+                    "seriesNameFormat": "p95"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "histogram_quantile(0.99, sum by (le) (rate(minecraft_server_tick_duration_seconds_bucket{job=~\"$job\",instance=~\"$instance\"}[5m])))",
+                    "seriesNameFormat": "p99"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "gamemode_distribution": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Players by game mode",
+            "description": "Online players grouped by game mode."
+          },
+          "plugin": {
+            "kind": "PieChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sort": "desc",
+              "mode": "value",
+              "showLabels": true,
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "visual": {
+                "innerRadius": 35,
+                "outerRadius": 90
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum by (gamemode) (minecraft_server_players_by_gamemode{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "players_over_time": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Players online over time",
+            "description": "Connected players."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "decimal",
+                  "decimalPlaces": 0
+                },
+                "min": 0
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "minecraft_server_players_online{job=~\"$job\",instance=~\"$instance\"}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "player_ping": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Player ping",
+            "description": "Current round-trip latency per online player. Requires collect_players = true."
+          },
+          "plugin": {
+            "kind": "BarChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "milliseconds",
+                "decimalPlaces": 0
+              },
+              "sort": "desc",
+              "mode": "value",
+              "orientation": "horizontal"
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "max by (player) (minecraft_player_ping_milliseconds{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "player_health": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Player health",
+            "description": "Current health per online player. Requires collect_players = true."
+          },
+          "plugin": {
+            "kind": "BarChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sort": "desc",
+              "mode": "value",
+              "orientation": "horizontal"
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "max by (player) (minecraft_player_health{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "player_food": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Player food level",
+            "description": "Current food level per online player. Requires collect_players = true."
+          },
+          "plugin": {
+            "kind": "BarChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sort": "desc",
+              "mode": "value",
+              "orientation": "horizontal"
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "max by (player) (minecraft_player_food_level{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "world_players": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Players per world",
+            "description": "Online players grouped by world."
+          },
+          "plugin": {
+            "kind": "BarChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sort": "desc",
+              "mode": "value",
+              "orientation": "horizontal"
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum by (world) (minecraft_world_players{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "world_entities": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Entities per world",
+            "description": "Loaded entities grouped by world. Requires collect_entities = true."
+          },
+          "plugin": {
+            "kind": "BarChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sort": "desc",
+              "mode": "value",
+              "orientation": "horizontal"
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum by (world) (minecraft_world_entities{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "world_time": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "World time",
+            "description": "Time of day in ticks for each world."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "decimal",
+                  "decimalPlaces": 0
+                },
+                "min": 0
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "minecraft_world_time_ticks{job=~\"$job\",instance=~\"$instance\"}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "world_age": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "World age",
+            "description": "Total world age in ticks."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "decimal",
+                  "decimalPlaces": 0
+                },
+                "min": 0
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "minecraft_world_age_ticks{job=~\"$job\",instance=~\"$instance\"}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "joins_leaves_rate": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Joins and leaves",
+            "description": "Player join and leave events per second, computed from the exporter counters."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "events/sec",
+                  "decimalPlaces": 3
+                },
+                "min": 0
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum(rate(minecraft_player_joins_total{job=~\"$job\",instance=~\"$instance\"}[5m]))",
+                    "seriesNameFormat": "joins"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum(rate(minecraft_player_leaves_total{job=~\"$job\",instance=~\"$instance\"}[5m]))",
+                    "seriesNameFormat": "leaves"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "chat_commands_rate": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Chat and commands",
+            "description": "Chat messages and commands per second."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "events/sec",
+                  "decimalPlaces": 3
+                },
+                "min": 0
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum(rate(minecraft_chat_messages_total{job=~\"$job\",instance=~\"$instance\"}[5m]))",
+                    "seriesNameFormat": "chat"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum(rate(minecraft_commands_total{job=~\"$job\",instance=~\"$instance\"}[5m]))",
+                    "seriesNameFormat": "commands"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "block_activity_rate": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Block activity",
+            "description": "Blocks broken and placed per second."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "ops/sec",
+                  "decimalPlaces": 3
+                },
+                "min": 0
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum(rate(minecraft_block_breaks_total{job=~\"$job\",instance=~\"$instance\"}[5m]))",
+                    "seriesNameFormat": "blocks broken"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum(rate(minecraft_block_places_total{job=~\"$job\",instance=~\"$instance\"}[5m]))",
+                    "seriesNameFormat": "blocks placed"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "memory_usage": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Host memory",
+            "description": "Memory used and total physical memory reported by the host. Requires collect_system = true."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "bytes",
+                  "decimalPlaces": 0
+                },
+                "min": 0
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "minecraft_system_memory_used_bytes{job=~\"$job\",instance=~\"$instance\"}",
+                    "seriesNameFormat": "used"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "minecraft_system_memory_total_bytes{job=~\"$job\",instance=~\"$instance\"}",
+                    "seriesNameFormat": "total"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "scrape_duration": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Scrape duration",
+            "description": "Time the exporter spent rendering the previous /metrics response."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "legend": {
+                "position": "bottom",
+                "mode": "list",
+                "size": "small"
+              },
+              "yAxis": {
+                "format": {
+                  "unit": "seconds",
+                  "decimalPlaces": 4
+                },
+                "min": 0
+              },
+              "visual": {
+                "display": "line",
+                "lineWidth": 1,
+                "areaOpacity": 0.1,
+                "connectNulls": false
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "minecraft_exporter_last_scrape_duration_seconds{job=~\"$job\",instance=~\"$instance\"}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "http_errors": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "HTTP errors",
+            "description": "Failed HTTP requests handled by the exporter."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sparkline": {
+                "width": 1
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "defaultColor": "green",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": 0
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum(minecraft_exporter_http_errors_total{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "exporter_connections": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Open connections",
+            "description": "HTTP connections currently open in the exporter."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sparkline": {
+                "width": 1
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "max(minecraft_exporter_connections{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "scrapes_total": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Scrapes",
+            "description": "Total /metrics scrapes served since the plugin loaded."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0
+              },
+              "sparkline": {
+                "width": 1
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "sum(minecraft_exporter_scrapes_total{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "scrape_duration_stat": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Scrape duration (now)",
+            "description": "Latest measured scrape render duration."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "format": {
+                "unit": "seconds",
+                "decimalPlaces": 4
+              },
+              "sparkline": {
+                "width": 1
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "max(minecraft_exporter_last_scrape_duration_seconds{job=~\"$job\",instance=~\"$instance\"})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "layouts": [
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Overview",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/players_online"
+              }
+            },
+            {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/players_max"
+              }
+            },
+            {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/tps"
+              }
+            },
+            {
+              "x": 12,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/mspt"
+              }
+            },
+            {
+              "x": 16,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/uptime"
+              }
+            },
+            {
+              "x": 20,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/worlds"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Tick performance",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/tps_over_time"
+              }
+            },
+            {
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/mspt_over_time"
+              }
+            },
+            {
+              "x": 0,
+              "y": 8,
+              "width": 24,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/tick_quantiles"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Players",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 8,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/gamemode_distribution"
+              }
+            },
+            {
+              "x": 8,
+              "y": 0,
+              "width": 16,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/players_over_time"
+              }
+            },
+            {
+              "x": 0,
+              "y": 8,
+              "width": 8,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/player_ping"
+              }
+            },
+            {
+              "x": 8,
+              "y": 8,
+              "width": 8,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/player_health"
+              }
+            },
+            {
+              "x": 16,
+              "y": 8,
+              "width": 8,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/player_food"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Worlds",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/world_players"
+              }
+            },
+            {
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/world_entities"
+              }
+            },
+            {
+              "x": 0,
+              "y": 8,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/world_time"
+              }
+            },
+            {
+              "x": 12,
+              "y": 8,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/world_age"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Activity",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/joins_leaves_rate"
+              }
+            },
+            {
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/chat_commands_rate"
+              }
+            },
+            {
+              "x": 0,
+              "y": 8,
+              "width": 24,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/block_activity_rate"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "System and exporter",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/memory_usage"
+              }
+            },
+            {
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/scrape_duration"
+              }
+            },
+            {
+              "x": 0,
+              "y": 8,
+              "width": 6,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/http_errors"
+              }
+            },
+            {
+              "x": 6,
+              "y": 8,
+              "width": 6,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/exporter_connections"
+              }
+            },
+            {
+              "x": 12,
+              "y": 8,
+              "width": 6,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/scrapes_total"
+              }
+            },
+            {
+              "x": 18,
+              "y": 8,
+              "width": 6,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/scrape_duration_stat"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
