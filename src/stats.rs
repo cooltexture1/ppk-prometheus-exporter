@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Runtime counters and the tick-duration histogram.
+//! Runtime counters, the tick-duration histogram and actual TPS.
 //!
-//! Events run on the server's tick thread. All state here is lock-free
-//! (atomics) so event handlers can update it without ever holding a lock
-//! across a host call.
+//! Events run on the server's tick thread. Counters use atomics and the few
+//! small caches use mutexes that are never held across a host call.
 
 use std::{
+    collections::VecDeque,
     sync::{
         Mutex,
         atomic::{AtomicU64, Ordering},
@@ -20,6 +20,13 @@ use crate::metrics::Renderer;
 
 /// How often the relatively expensive host system-info call is refreshed.
 const SYS_INFO_TTL: Duration = Duration::from_secs(60);
+
+/// Window used for the actual TPS gauge.
+const TPS_WINDOW: Duration = Duration::from_secs(60);
+/// How often a tick-counter sample is stored.
+const TICK_RATE_SAMPLE_INTERVAL: Duration = Duration::from_secs(1);
+/// Keep enough history for the TPS window plus some margin.
+const TICK_RATE_HISTORY: Duration = Duration::from_secs(15 * 60);
 
 /// Tick-duration histogram buckets, in milliseconds.
 ///
@@ -66,6 +73,8 @@ pub struct Stats {
     pub tick_sum_nanos: AtomicU64,
     /// Non-cumulative tick-duration buckets.
     tick_buckets: [AtomicU64; BUCKET_COUNT],
+    /// Tick-counter samples used to calculate actual TPS.
+    tick_rate: Mutex<TickRateHistory>,
 
     /// Number of `/metrics` scrapes served.
     pub scrapes: AtomicU64,
@@ -101,6 +110,78 @@ struct SysCache {
     snapshot: SysSnapshot,
 }
 
+#[derive(Clone, Copy)]
+struct TickSample {
+    at: Instant,
+    tick: u64,
+}
+
+#[derive(Default)]
+struct TickRateHistory {
+    samples: VecDeque<TickSample>,
+    last_recorded: Option<Instant>,
+}
+
+impl TickRateHistory {
+    /// Stores at most one sample per second. `tick` is the server tick number.
+    fn record(&mut self, now: Instant, tick: u64) {
+        if self
+            .last_recorded
+            .is_some_and(|last| now.saturating_duration_since(last) < TICK_RATE_SAMPLE_INTERVAL)
+        {
+            return;
+        }
+
+        self.samples.push_back(TickSample { at: now, tick });
+        self.last_recorded = Some(now);
+
+        while self
+            .samples
+            .front()
+            .is_some_and(|sample| now.saturating_duration_since(sample.at) > TICK_RATE_HISTORY)
+        {
+            self.samples.pop_front();
+        }
+    }
+
+    /// Returns the average ticks per second over `window`.
+    ///
+    /// The denominator is the wall-clock time since the oldest sample in the
+    /// window, so a server that stops ticking decays towards 0 instead of
+    /// keeping its last rate forever.
+    fn tps(&self, now: Instant, window: Duration) -> f64 {
+        let Some(latest) = self.samples.back() else {
+            return 0.0;
+        };
+
+        let cutoff = now.checked_sub(window);
+        if let Some(cutoff) = cutoff
+            && latest.at < cutoff
+        {
+            // No tick was observed during the whole window.
+            return 0.0;
+        }
+
+        let baseline = self
+            .samples
+            .iter()
+            .rev()
+            .find(|sample| cutoff.is_none_or(|cutoff| sample.at <= cutoff))
+            .or_else(|| self.samples.front())
+            .copied();
+        let Some(baseline) = baseline else {
+            return 0.0;
+        };
+
+        let elapsed = now.saturating_duration_since(baseline.at).as_secs_f64();
+        if elapsed <= 0.0 {
+            return 0.0;
+        }
+
+        latest.tick.saturating_sub(baseline.tick) as f64 / elapsed
+    }
+}
+
 impl Stats {
     pub fn new() -> Self {
         Self {
@@ -114,6 +195,7 @@ impl Stats {
             server_tick: AtomicU64::new(0),
             tick_sum_nanos: AtomicU64::new(0),
             tick_buckets: std::array::from_fn(|_| AtomicU64::new(0)),
+            tick_rate: Mutex::new(TickRateHistory::default()),
             scrapes: AtomicU64::new(0),
             requests: AtomicU64::new(0),
             errors: AtomicU64::new(0),
@@ -169,10 +251,15 @@ impl Stats {
     /// Records one completed tick.
     pub fn observe_tick(&self, tick: i32, duration_nanos: i64) {
         let nanos = duration_nanos.max(0) as u64;
+        let tick = tick.max(0) as u64;
         self.ticks.fetch_add(1, Ordering::Relaxed);
-        self.server_tick
-            .store(tick.max(0) as u64, Ordering::Relaxed);
+        self.server_tick.store(tick, Ordering::Relaxed);
         self.tick_sum_nanos.fetch_add(nanos, Ordering::Relaxed);
+
+        self.tick_rate
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .record(Instant::now(), tick);
 
         let millis = nanos / 1_000_000;
         let index = TICK_BUCKETS
@@ -182,12 +269,20 @@ impl Stats {
         self.tick_buckets[index].fetch_add(1, Ordering::Relaxed);
     }
 
+    /// Returns actual ticks per second over the last minute.
+    pub fn actual_tps(&self) -> f64 {
+        self.tick_rate
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .tps(Instant::now(), TPS_WINDOW)
+    }
+
     /// Writes the `minecraft_server_tick_duration_seconds` histogram.
     pub fn render_tick_histogram(&self, r: &mut Renderer) {
         const NAME: &str = "minecraft_server_tick_duration_seconds";
         r.help(
             NAME,
-            "Time taken to complete a server tick, observed by the exporter.",
+            "Time spent completing tick work, excluding idle time between ticks.",
         );
         r.type_(NAME, "histogram");
 
@@ -235,5 +330,65 @@ mod tests {
         assert!(text.contains("minecraft_server_tick_duration_seconds_bucket{le=\"+Inf\"} 3"));
         assert!(text.contains("minecraft_server_tick_duration_seconds_count 3"));
         assert_eq!(stats.server_tick.load(Ordering::Relaxed), 3);
+    }
+
+    #[test]
+    fn tps_uses_the_tick_counter() {
+        let base = Instant::now();
+        let mut history = TickRateHistory::default();
+        history.record(base, 100);
+        history.record(base + Duration::from_secs(1), 120);
+        history.record(base + Duration::from_secs(2), 140);
+
+        let tps = history.tps(base + Duration::from_secs(2), Duration::from_secs(60));
+        assert!((tps - 20.0).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn tps_reflects_lag() {
+        let base = Instant::now();
+        let mut history = TickRateHistory::default();
+        history.record(base, 0);
+        history.record(base + Duration::from_secs(1), 10);
+        history.record(base + Duration::from_secs(2), 20);
+
+        let tps = history.tps(base + Duration::from_secs(2), Duration::from_secs(60));
+        assert!((tps - 10.0).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn tps_is_zero_without_a_full_sample() {
+        let base = Instant::now();
+        let mut history = TickRateHistory::default();
+        history.record(base, 42);
+        assert_eq!(
+            history.tps(base + Duration::from_secs(5), Duration::from_secs(60)),
+            0.0
+        );
+    }
+
+    #[test]
+    fn tps_decays_after_ticks_stop() {
+        let base = Instant::now();
+        let mut history = TickRateHistory::default();
+        history.record(base, 0);
+        history.record(base + Duration::from_secs(1), 20);
+
+        let tps = history.tps(base + Duration::from_secs(10), Duration::from_secs(60));
+        assert!((tps - 2.0).abs() < f64::EPSILON);
+
+        let tps = history.tps(base + Duration::from_secs(120), Duration::from_secs(60));
+        assert_eq!(tps, 0.0);
+    }
+
+    #[test]
+    fn tick_rate_samples_at_most_once_per_second() {
+        let base = Instant::now();
+        let mut history = TickRateHistory::default();
+        history.record(base, 0);
+        history.record(base + Duration::from_millis(500), 10);
+        history.record(base + Duration::from_secs(1), 20);
+
+        assert_eq!(history.samples.len(), 2);
     }
 }

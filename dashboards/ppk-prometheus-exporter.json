@@ -138,7 +138,7 @@
         "spec": {
           "display": {
             "name": "TPS",
-            "description": "Effective ticks per second. Green means a healthy 19.5+ TPS."
+            "description": "Actual ticks per second, averaged over the last 60 seconds from the server tick counter. Green means a healthy 19.5+ TPS. Pumpkin's raw uncapped estimate is exported as minecraft_server_tps_uncapped."
           },
           "plugin": {
             "kind": "StatChart",
@@ -191,7 +191,7 @@
         "spec": {
           "display": {
             "name": "MSPT",
-            "description": "Rolling average milliseconds per tick. 50 ms is one full tick budget."
+            "description": "Average tick work time over the last 100 ticks. 50 ms is one full tick budget; idle time between ticks is excluded."
           },
           "plugin": {
             "kind": "StatChart",
@@ -314,7 +314,7 @@
         "spec": {
           "display": {
             "name": "TPS over time",
-            "description": "Server tick rate. Pumpkin's TPS can read above 20 shortly after startup or when idle."
+            "description": "Actual server tick rate from the tick counter. Pumpkin's raw uncapped estimate is exported as minecraft_server_tps_uncapped."
           },
           "plugin": {
             "kind": "TimeSeriesChart",
@@ -360,7 +360,7 @@
         "spec": {
           "display": {
             "name": "MSPT over time",
-            "description": "Rolling average tick duration in milliseconds."
+            "description": "Average tick work time in milliseconds. Excludes idle time between ticks."
           },
           "plugin": {
             "kind": "TimeSeriesChart",
@@ -405,7 +405,7 @@
         "spec": {
           "display": {
             "name": "Tick duration quantiles",
-            "description": "p50, p95 and p99 tick duration derived from the exporter's tick-duration histogram."
+            "description": "p50, p95 and p99 tick work duration derived from the exporter's tick-duration histogram. Idle time between ticks is excluded."
           },
           "plugin": {
             "kind": "TimeSeriesChart",

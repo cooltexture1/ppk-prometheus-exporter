@@ -15,11 +15,12 @@ modelled after the Java/Fabric Prometheus exporters and uses the same
 | `minecraft_server_info` | gauge | `implementation`, `version` | Pumpkin build. Always `1`. |
 | `minecraft_server_players_online` | gauge | | Connected players. |
 | `minecraft_server_players_max` | gauge | | Configured player limit. |
-| `minecraft_server_tps` | gauge | | Effective ticks per second. |
-| `minecraft_mspt_milliseconds` | gauge | | Rolling average milliseconds per tick. |
+| `minecraft_server_tps` | gauge | | Actual ticks per second (60-second average from the tick counter). |
+| `minecraft_server_tps_uncapped` | gauge | | Pumpkin's raw `1000 / MSPT` estimate. Values above 20 are normal on an idle server. |
+| `minecraft_mspt_milliseconds` | gauge | | Average tick work time over the last 100 ticks. Excludes idle time. |
 | `minecraft_server_uptime_seconds` | gauge | | Seconds since the server started ticking. |
-| `minecraft_server_ticks_total` | counter | | Server tick number. |
-| `minecraft_server_tick_duration_seconds` | histogram | `le` | Tick duration observed by the plugin. |
+| `minecraft_server_ticks_total` | counter | | Server tick number. `rate()` gives actual TPS. |
+| `minecraft_server_tick_duration_seconds` | histogram | `le` | Tick work duration observed by the plugin. Excludes idle time. |
 | `minecraft_server_whitelist_enabled` | gauge | | Whitelist on/off. |
 | `minecraft_server_online_mode` | gauge | | Mojang authentication on/off. |
 | `minecraft_server_hardcore` | gauge | | Hardcore mode on/off. |
@@ -62,6 +63,28 @@ modelled after the Java/Fabric Prometheus exporters and uses the same
 The per-player metrics are optional (they create one time series per online
 player). Entity counting and host system metrics can also be disabled; see
 [Configuration](#configuration).
+
+### TPS vs MSPT
+
+Pumpkin's host `get_tps()` returns `1000 / MSPT`, where MSPT is the average
+tick **work** time. That value is uncapped and ignores the idle time the ticker
+spends waiting between ticks, so an idle server can report thousands of
+"TPS".
+
+This exporter therefore exposes:
+
+- `minecraft_server_tps` — actual ticks per second, computed from the server
+  tick counter over the last 60 seconds. Use this for dashboards and alerts.
+- `minecraft_server_tps_uncapped` — Pumpkin's raw `1000 / MSPT` estimate.
+  Useful for diagnostics; values above 20 are normal when the server is idle.
+- `minecraft_mspt_milliseconds` — average tick work time over the last 100
+  ticks. It excludes idle time, so values above 50 ms mean the server cannot
+  keep up with 20 TPS.
+- `minecraft_server_tick_duration_seconds` — histogram of the same tick work
+  duration.
+
+You can also compute actual TPS in PromQL with
+`rate(minecraft_server_ticks_total[5m])`.
 
 ## Install
 
@@ -136,7 +159,7 @@ dashboards/ppk-prometheus-exporter.json
 It contains six rows:
 
 - **Overview** — players online/slots, TPS, MSPT, uptime, worlds
-- **Tick performance** — TPS, MSPT and p50/p95/p99 tick duration
+- **Tick performance** — actual TPS, MSPT and p50/p95/p99 tick work duration
 - **Players** — game-mode breakdown, players over time, ping, health, food
 - **Worlds** — players and entities per world, world time and age
 - **Activity** — join/leave, chat/command and block break/place rates

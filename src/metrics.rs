@@ -218,12 +218,17 @@ pub fn render(server: &Server, config: &Config, stats: &Stats) -> String {
     );
     r.gauge(
         "minecraft_server_tps",
-        "Effective ticks per second (ideal is 20).",
+        "Actual ticks per second, averaged over the last 60 seconds from the server tick counter.",
+        stats.actual_tps(),
+    );
+    r.gauge(
+        "minecraft_server_tps_uncapped",
+        "Pumpkin's raw TPS estimate (1000 / MSPT), uncapped. Values above 20 are normal on an idle server.",
         server.get_tps(),
     );
     r.gauge(
         "minecraft_mspt_milliseconds",
-        "Rolling average milliseconds per tick.",
+        "Rolling average tick work time over the last 100 ticks, in milliseconds. Excludes idle time; values above 50 ms mean the server cannot keep up with 20 TPS.",
         server.get_mspt(),
     );
 
@@ -235,7 +240,7 @@ pub fn render(server: &Server, config: &Config, stats: &Stats) -> String {
     );
     r.counter(
         "minecraft_server_ticks_total",
-        "Server tick number, counted since the server started.",
+        "Server tick number, counted since the server started. Rate gives actual ticks per second.",
         server_tick,
     );
 
