@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">ppk-prometheus-exporter icon</title>
+  <desc id="desc">A square icon of a glowing pumpkin connected to a rising green metrics graph.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.55" stop-color="#0d1a17"/>
+      <stop offset="1" stop-color="#07100c"/>
+    </linearGradient>
+
+    <radialGradient id="orangeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fb923c" stop-opacity="0.34"/>
+      <stop offset="0.5" stop-color="#f97316" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="greenGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#4ade80" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="pumpkinCenter" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#fdba74"/>
+      <stop offset="0.38" stop-color="#fb923c"/>
+      <stop offset="1" stop-color="#c2410c"/>
+    </linearGradient>
+
+    <linearGradient id="pumpkinSide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f97316"/>
+      <stop offset="1" stop-color="#9a3412"/>
+    </linearGradient>
+
+    <linearGradient id="pumpkinFar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ea580c"/>
+      <stop offset="1" stop-color="#7c2d12"/>
+    </linearGradient>
+
+    <linearGradient id="stem" x1="0" y1="1" x2="0.4" y2="0">
+      <stop offset="0" stop-color="#166534"/>
+      <stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+
+    <linearGradient id="chartLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#86efac"/>
+      <stop offset="0.55" stop-color="#4ade80"/>
+      <stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+
+    <linearGradient id="chartArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22c55e" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
+    </linearGradient>
+
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+
+    <clipPath id="round">
+      <rect x="32" y="32" width="960" height="960" rx="220"/>
+    </clipPath>
+
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="dotGlow" x="-250%" y="-250%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <g clip-path="url(#round)">
+    <rect x="32" y="32" width="960" height="960" fill="url(#bg)"/>
+    <rect x="32" y="32" width="960" height="960" fill="url(#grid)"/>
+    <circle cx="512" cy="650" r="390" fill="url(#orangeGlow)"/>
+    <circle cx="760" cy="300" r="280" fill="url(#greenGlow)"/>
+  </g>
+
+  <!-- Border and framing -->
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="none" stroke="#22c55e" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="512" cy="512" r="430" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="2"/>
+  <path d="M0 0H1024" stroke="#22c55e" stroke-opacity="0.42" stroke-width="3"/>
+
+  <!-- Chart area and line -->
+  <path d="M512 438 C600 428 620 352 700 364 S800 268 872 286 L872 560 L512 560 Z" fill="url(#chartArea)"/>
+  <path d="M512 438 C600 428 620 352 700 364 S800 268 872 286" fill="none" stroke="url(#chartLine)" stroke-width="10" stroke-linecap="round" filter="url(#softGlow)"/>
+
+  <!-- Data points -->
+  <g fill="#0b1512" stroke="#4ade80" stroke-width="6">
+    <circle cx="700" cy="364" r="10"/>
+    <circle cx="800" cy="300" r="10"/>
+  </g>
+  <circle cx="872" cy="286" r="15" fill="#4ade80" filter="url(#dotGlow)"/>
+  <circle cx="872" cy="286" r="30" fill="none" stroke="#4ade80" stroke-opacity="0.34" stroke-width="4"/>
+  <circle cx="872" cy="286" r="50" fill="none" stroke="#4ade80" stroke-opacity="0.12" stroke-width="4"/>
+
+  <!-- Pumpkin -->
+  <g>
+    <ellipse cx="512" cy="650" rx="260" ry="210" fill="#f97316" opacity="0.10" filter="url(#softGlow)"/>
+
+    <ellipse cx="342" cy="652" rx="62" ry="98" fill="url(#pumpkinFar)"/>
+    <ellipse cx="414" cy="648" rx="92" ry="126" fill="url(#pumpkinSide)"/>
+    <ellipse cx="682" cy="652" rx="62" ry="98" fill="url(#pumpkinFar)"/>
+    <ellipse cx="610" cy="648" rx="92" ry="126" fill="url(#pumpkinSide)"/>
+    <ellipse cx="512" cy="648" rx="160" ry="138" fill="url(#pumpkinCenter)"/>
+
+    <!-- Ridges -->
+    <g fill="none" stroke="#7c2d12" stroke-opacity="0.30" stroke-width="3" stroke-linecap="round">
+      <path d="M442 530 C420 590 420 710 448 780"/>
+      <path d="M582 530 C604 590 604 710 576 780"/>
+      <path d="M512 520 C512 600 512 720 512 786"/>
+    </g>
+
+    <!-- Highlight -->
+    <ellipse cx="460" cy="590" rx="54" ry="28" fill="#fdba74" opacity="0.34" transform="rotate(-24 460 590)"/>
+
+    <!-- Stem and leaf -->
+    <path d="M506 528 C496 484 514 450 548 438 C536 468 538 498 546 528 Z" fill="url(#stem)"/>
+    <path d="M540 462 C574 436 614 444 632 466 C596 480 562 480 540 462 Z" fill="#22c55e" opacity="0.92"/>
+  </g>
+
+  <!-- Small sparks -->
+  <circle cx="288" cy="560" r="5" fill="#fdba74" opacity="0.7"/>
+  <circle cx="256" cy="620" r="3" fill="#fdba74" opacity="0.45"/>
+  <circle cx="742" cy="748" r="4" fill="#4ade80" opacity="0.55"/>
+</svg>
