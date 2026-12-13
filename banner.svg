@@ -1,22 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
   <title id="title">ppk-prometheus-exporter</title>
-  <desc id="desc">A glowing pumpkin feeding a rising metrics graph, representing a Pumpkin Minecraft server Prometheus exporter.</desc>
+  <desc id="desc">A pumpkin and the Prometheus flame in front of a live metrics dashboard for a Pumpkin Minecraft server exporter.</desc>
 
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b1220"/>
-      <stop offset="0.55" stop-color="#0d1a17"/>
-      <stop offset="1" stop-color="#07100c"/>
+      <stop offset="0.55" stop-color="#0b1a14"/>
+      <stop offset="1" stop-color="#060d09"/>
     </linearGradient>
 
     <radialGradient id="orangeGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#fb923c" stop-opacity="0.28"/>
-      <stop offset="0.45" stop-color="#f97316" stop-opacity="0.10"/>
+      <stop offset="0" stop-color="#fb923c" stop-opacity="0.18"/>
       <stop offset="1" stop-color="#f97316" stop-opacity="0"/>
     </radialGradient>
 
     <radialGradient id="greenGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#4ade80" stop-opacity="0.22"/>
+      <stop offset="0" stop-color="#4ade80" stop-opacity="0.18"/>
       <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
     </radialGradient>
 
@@ -48,29 +47,13 @@
     </linearGradient>
 
     <linearGradient id="chartArea" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#22c55e" stop-opacity="0.24"/>
+      <stop offset="0" stop-color="#22c55e" stop-opacity="0.22"/>
       <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
     </linearGradient>
 
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
     </pattern>
-
-    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="8" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-
-    <filter id="dotGlow" x="-200%" y="-200%" width="400%" height="400%">
-      <feGaussianBlur stdDeviation="5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
 
     <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="160%">
       <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity="0.45"/>
@@ -80,8 +63,8 @@
   <!-- Background -->
   <rect width="1200" height="630" fill="url(#bg)"/>
   <rect width="1200" height="630" fill="url(#grid)"/>
-  <ellipse cx="820" cy="380" rx="420" ry="300" fill="url(#orangeGlow)"/>
-  <ellipse cx="1050" cy="260" rx="260" ry="190" fill="url(#greenGlow)"/>
+  <ellipse cx="860" cy="390" rx="430" ry="310" fill="url(#orangeGlow)"/>
+  <ellipse cx="1080" cy="230" rx="280" ry="210" fill="url(#greenGlow)"/>
 
   <!-- Top accent -->
   <rect x="0" y="0" width="1200" height="2" fill="#22c55e" opacity="0.45"/>
@@ -122,7 +105,6 @@
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif">
     <circle cx="640" cy="257" r="4" fill="#4ade80"/>
     <text x="654" y="261" fill="#94a3b8" font-size="11" font-weight="600" letter-spacing="1.8">LIVE METRICS</text>
-    <text x="1102" y="261" text-anchor="end" fill="#475569" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/metrics</text>
   </g>
 
   <!-- Chart grid -->
@@ -141,11 +123,24 @@
     <path d="M1050 285V500"/>
   </g>
 
+  <!-- Bar chart silhouettes -->
+  <g fill="#22c55e" fill-opacity="0.07">
+    <rect x="650" y="450" width="24" height="50" rx="6"/>
+    <rect x="700" y="420" width="24" height="80" rx="6"/>
+    <rect x="750" y="435" width="24" height="65" rx="6"/>
+    <rect x="800" y="400" width="24" height="100" rx="6"/>
+    <rect x="850" y="415" width="24" height="85" rx="6"/>
+    <rect x="900" y="380" width="24" height="120" rx="6"/>
+    <rect x="950" y="395" width="24" height="105" rx="6"/>
+    <rect x="1000" y="360" width="24" height="140" rx="6"/>
+    <rect x="1050" y="375" width="24" height="125" rx="6"/>
+  </g>
+
   <!-- Chart area -->
   <path d="M792 500 L792 312 C820 310 838 298 865 294 S908 268 940 275 S995 238 1025 246 S1068 225 1090 232 L1090 500 Z" fill="url(#chartArea)"/>
 
   <!-- Chart line -->
-  <path d="M792 312 C820 310 838 298 865 294 S908 268 940 275 S995 238 1025 246 S1068 225 1090 232" fill="none" stroke="url(#chartLine)" stroke-width="4" stroke-linecap="round" filter="url(#softGlow)"/>
+  <path d="M792 312 C820 310 838 298 865 294 S908 268 940 275 S995 238 1025 246 S1068 225 1090 232" fill="none" stroke="url(#chartLine)" stroke-width="4" stroke-linecap="round"/>
 
   <!-- Data points -->
   <g fill="#0b1512" stroke="#4ade80" stroke-width="3">
@@ -153,42 +148,49 @@
     <circle cx="940" cy="275" r="5"/>
     <circle cx="1025" cy="246" r="5"/>
   </g>
-  <circle cx="1090" cy="232" r="8" fill="#4ade80" filter="url(#dotGlow)"/>
-  <circle cx="1090" cy="232" r="16" fill="none" stroke="#4ade80" stroke-opacity="0.35" stroke-width="2"/>
-  <circle cx="1090" cy="232" r="28" fill="none" stroke="#4ade80" stroke-opacity="0.12" stroke-width="2"/>
 
   <!-- Pumpkin -->
   <g>
-    <ellipse cx="775" cy="420" rx="150" ry="120" fill="#f97316" opacity="0.10" filter="url(#softGlow)"/>
+    <ellipse cx="790" cy="430" rx="185" ry="98" fill="#f97316" opacity="0.10"/>
 
-    <ellipse cx="668" cy="423" rx="38" ry="55" fill="url(#pumpkinFar)"/>
-    <ellipse cx="706" cy="420" rx="52" ry="68" fill="url(#pumpkinSide)"/>
-    <ellipse cx="882" cy="423" rx="38" ry="55" fill="url(#pumpkinFar)"/>
-    <ellipse cx="844" cy="420" rx="52" ry="68" fill="url(#pumpkinSide)"/>
-    <ellipse cx="775" cy="420" rx="82" ry="73" fill="url(#pumpkinCenter)"/>
+    <ellipse cx="666" cy="424" rx="40" ry="55" fill="url(#pumpkinFar)" stroke="#7c2d12" stroke-opacity="0.40" stroke-width="3"/>
+    <ellipse cx="710" cy="422" rx="76" ry="80" fill="url(#pumpkinSide)" stroke="#7c2d12" stroke-opacity="0.40" stroke-width="3"/>
+    <ellipse cx="914" cy="424" rx="40" ry="55" fill="url(#pumpkinFar)" stroke="#7c2d12" stroke-opacity="0.40" stroke-width="3"/>
+    <ellipse cx="870" cy="422" rx="76" ry="80" fill="url(#pumpkinSide)" stroke="#7c2d12" stroke-opacity="0.40" stroke-width="3"/>
+    <ellipse cx="790" cy="420" rx="140" ry="88" fill="url(#pumpkinCenter)" stroke="#7c2d12" stroke-opacity="0.40" stroke-width="3"/>
 
     <!-- Ridges -->
-    <g fill="none" stroke="#7c2d12" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round">
-      <path d="M735 355 C724 390 724 452 739 488"/>
-      <path d="M815 355 C826 390 826 452 811 488"/>
-      <path d="M775 350 C775 392 775 452 775 491"/>
+    <g fill="none" stroke="#7c2d12" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round">
+      <path d="M730 342 C714 382 714 458 734 498"/>
+      <path d="M850 342 C866 382 866 458 846 498"/>
+      <path d="M790 334 C790 386 790 462 790 504"/>
     </g>
 
     <!-- Highlight -->
-    <ellipse cx="744" cy="389" rx="30" ry="17" fill="#fdba74" opacity="0.35" transform="rotate(-24 744 389)"/>
+    <ellipse cx="738" cy="378" rx="36" ry="18" fill="#fdba74" opacity="0.34" transform="rotate(-24 738 378)"/>
 
     <!-- Stem and leaf -->
-    <path d="M770 355 C765 334 775 317 792 311 C786 326 787 342 791 356 Z" fill="url(#stem)"/>
-    <path d="M788 322 C806 309 827 313 837 324 C818 331 800 331 788 322 Z" fill="#22c55e" opacity="0.92"/>
+    <path d="M786 342 C776 318 788 298 813 290 C804 310 806 330 811 344 Z" fill="url(#stem)"/>
+    <path d="M808 306 C832 289 860 294 872 310 C846 319 824 319 808 306 Z" fill="#22c55e"/>
+  </g>
+
+  <!-- Prometheus flame badge. Flame mark from the official Prometheus logo
+       (https://prometheus.io, Apache-2.0). Prometheus is a trademark of its owners. -->
+  <g>
+    <circle cx="1083" cy="236" r="76" fill="#22c55e" opacity="0.07"/>
+    <circle cx="1083" cy="236" r="64" fill="#0b1220" fill-opacity="0.96" stroke="#22c55e" stroke-opacity="0.30" stroke-width="2"/>
+    <g transform="translate(1029 182) scale(0.953)">
+      <path d="M56.667 0C25.372 0 0 25.369 0 56.665c0 31.295 25.372 56.666 56.667 56.666s56.666-25.371 56.666-56.666C113.333 25.369 87.961 0 56.667 0Zm0 106.055c-8.904 0-16.123-5.948-16.123-13.283H72.79c0 7.334-7.219 13.283-16.123 13.283zm26.63-17.682H30.034v-9.658h53.264v9.658zm-.191-14.629h-52.92c-.176-.203-.356-.403-.526-.609-5.452-6.62-6.736-10.076-7.983-13.598-.021-.116 6.611 1.355 11.314 2.413 0 0 2.42.56 5.958 1.205-3.397-3.982-5.414-9.044-5.414-14.218 0-11.359 8.712-21.285 5.569-29.308 3.059.249 6.331 6.456 6.552 16.161 3.252-4.494 4.613-12.701 4.613-17.733 0-5.21 3.433-11.262 6.867-11.469-3.061 5.045.793 9.37 4.219 20.099 1.285 4.03 1.121 10.812 2.113 15.113.329-8.933 1.865-21.967 7.532-26.467-2.5 5.667.37 12.758 2.333 16.167C76.5 37 78.42 41.167 78.42 49.048c0 5.284-1.951 10.259-5.242 14.148 3.742-.702 6.326-1.335 6.326-1.335l12.152-2.371c.001-.001-1.765 7.261-8.55 14.254z" fill="#e6522c"/>
+    </g>
   </g>
 
   <!-- Bottom labels -->
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.5">
-    <circle cx="643" cy="514" r="3" fill="#4ade80"/>
-    <text x="654" y="518" fill="#64748b">TICK RATE</text>
-    <circle cx="760" cy="514" r="3" fill="#fb923c"/>
-    <text x="771" y="518" fill="#64748b">TICK WORK</text>
-    <circle cx="892" cy="514" r="3" fill="#86efac"/>
-    <text x="903" y="518" fill="#64748b">ACTIVITY</text>
+    <circle cx="643" cy="520" r="3" fill="#4ade80"/>
+    <text x="654" y="524" fill="#64748b">TICK RATE</text>
+    <circle cx="760" cy="520" r="3" fill="#fb923c"/>
+    <text x="771" y="524" fill="#64748b">TICK WORK</text>
+    <circle cx="892" cy="520" r="3" fill="#86efac"/>
+    <text x="903" y="524" fill="#64748b">ACTIVITY</text>
   </g>
 </svg>

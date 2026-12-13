@@ -323,3 +323,6 @@ Tested with Pumpkin `0.2.2+26.3-26.60` and `pumpkin-plugin-api` `0.2.1`.
 ## License
 
 GPL-3.0-only. See [LICENSE](LICENSE).
+
+The Prometheus flame mark in `icon.svg` and `banner.svg` is based on the
+official Prometheus logo (Apache-2.0). Prometheus is a trademark of its owners.

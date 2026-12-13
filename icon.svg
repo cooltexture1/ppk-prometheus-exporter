@@ -1,23 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
   <title id="title">ppk-prometheus-exporter icon</title>
-  <desc id="desc">A square icon of a glowing pumpkin connected to a rising green metrics graph.</desc>
+  <desc id="desc">A pumpkin and the Prometheus flame in front of a faint metrics dashboard chart.</desc>
 
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b1220"/>
-      <stop offset="0.55" stop-color="#0d1a17"/>
-      <stop offset="1" stop-color="#07100c"/>
+      <stop offset="0.55" stop-color="#0b1a14"/>
+      <stop offset="1" stop-color="#060d09"/>
     </linearGradient>
 
-    <radialGradient id="orangeGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#fb923c" stop-opacity="0.34"/>
-      <stop offset="0.5" stop-color="#f97316" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#f97316" stop-opacity="0"/>
+    <radialGradient id="greenGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#4ade80" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
     </radialGradient>
 
-    <radialGradient id="greenGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#4ade80" stop-opacity="0.24"/>
-      <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
+    <radialGradient id="orangeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fb923c" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#f97316" stop-opacity="0"/>
     </radialGradient>
 
     <linearGradient id="pumpkinCenter" x1="0" y1="0" x2="0.85" y2="1">
@@ -48,92 +47,88 @@
     </linearGradient>
 
     <linearGradient id="chartArea" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#22c55e" stop-opacity="0.26"/>
+      <stop offset="0" stop-color="#22c55e" stop-opacity="0.18"/>
       <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
     </linearGradient>
-
-    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
-      <path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
-    </pattern>
 
     <clipPath id="round">
       <rect x="32" y="32" width="960" height="960" rx="220"/>
     </clipPath>
-
-    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="10" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-
-    <filter id="dotGlow" x="-250%" y="-250%" width="500%" height="500%">
-      <feGaussianBlur stdDeviation="8" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-
-    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="160%">
-      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000000" flood-opacity="0.45"/>
-    </filter>
   </defs>
 
-  <!-- Background -->
+  <!-- Background: dashboard statistics -->
   <g clip-path="url(#round)">
     <rect x="32" y="32" width="960" height="960" fill="url(#bg)"/>
-    <rect x="32" y="32" width="960" height="960" fill="url(#grid)"/>
-    <circle cx="512" cy="650" r="390" fill="url(#orangeGlow)"/>
-    <circle cx="760" cy="300" r="280" fill="url(#greenGlow)"/>
+    <circle cx="790" cy="280" r="330" fill="url(#greenGlow)"/>
+    <circle cx="470" cy="690" r="330" fill="url(#orangeGlow)"/>
+
+    <!-- Grid -->
+    <g fill="none" stroke="#86efac" stroke-opacity="0.08" stroke-width="2">
+      <path d="M112 224H912M112 368H912M112 512H912M112 656H912M112 800H912"/>
+      <path d="M160 176V848M304 176V848M448 176V848M592 176V848M736 176V848M880 176V848"/>
+    </g>
+
+    <!-- Bar chart silhouettes -->
+    <g fill="#22c55e" fill-opacity="0.10">
+      <rect x="136" y="664" width="54" height="168" rx="12"/>
+      <rect x="238" y="600" width="54" height="232" rx="12"/>
+      <rect x="340" y="640" width="54" height="192" rx="12"/>
+      <rect x="442" y="548" width="54" height="284" rx="12"/>
+      <rect x="544" y="596" width="54" height="236" rx="12"/>
+      <rect x="646" y="496" width="54" height="336" rx="12"/>
+      <rect x="748" y="540" width="54" height="292" rx="12"/>
+      <rect x="850" y="440" width="54" height="392" rx="12"/>
+    </g>
+
+    <!-- Area chart -->
+    <path d="M88 816 L200 764 L300 784 L420 692 L532 714 L642 604 L752 626 L860 506 L820 414 L820 832 L88 832 Z" fill="url(#chartArea)"/>
+
+    <!-- Chart line -->
+    <path d="M88 816 L200 764 L300 784 L420 692 L532 714 L642 604 L752 626 L860 506 L820 414" fill="none" stroke="url(#chartLine)" stroke-opacity="0.60" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Chart points -->
+    <g fill="#0b1512" stroke="#4ade80" stroke-opacity="0.65" stroke-width="4">
+      <circle cx="420" cy="692" r="8"/>
+      <circle cx="642" cy="604" r="8"/>
+      <circle cx="860" cy="506" r="8"/>
+    </g>
   </g>
 
-  <!-- Border and framing -->
-  <rect x="32" y="32" width="960" height="960" rx="220" fill="none" stroke="#22c55e" stroke-opacity="0.18" stroke-width="2"/>
-  <circle cx="512" cy="512" r="430" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="2"/>
-  <path d="M0 0H1024" stroke="#22c55e" stroke-opacity="0.42" stroke-width="3"/>
-
-  <!-- Chart area and line -->
-  <path d="M512 438 C600 428 620 352 700 364 S800 268 872 286 L872 560 L512 560 Z" fill="url(#chartArea)"/>
-  <path d="M512 438 C600 428 620 352 700 364 S800 268 872 286" fill="none" stroke="url(#chartLine)" stroke-width="10" stroke-linecap="round" filter="url(#softGlow)"/>
-
-  <!-- Data points -->
-  <g fill="#0b1512" stroke="#4ade80" stroke-width="6">
-    <circle cx="700" cy="364" r="10"/>
-    <circle cx="800" cy="300" r="10"/>
-  </g>
-  <circle cx="872" cy="286" r="15" fill="#4ade80" filter="url(#dotGlow)"/>
-  <circle cx="872" cy="286" r="30" fill="none" stroke="#4ade80" stroke-opacity="0.34" stroke-width="4"/>
-  <circle cx="872" cy="286" r="50" fill="none" stroke="#4ade80" stroke-opacity="0.12" stroke-width="4"/>
+  <!-- Frame -->
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="none" stroke="#22c55e" stroke-opacity="0.22" stroke-width="2"/>
 
   <!-- Pumpkin -->
   <g>
-    <ellipse cx="512" cy="650" rx="260" ry="210" fill="#f97316" opacity="0.10" filter="url(#softGlow)"/>
+    <ellipse cx="472" cy="664" rx="255" ry="195" fill="#f97316" opacity="0.10"/>
 
-    <ellipse cx="342" cy="652" rx="62" ry="98" fill="url(#pumpkinFar)"/>
-    <ellipse cx="414" cy="648" rx="92" ry="126" fill="url(#pumpkinSide)"/>
-    <ellipse cx="682" cy="652" rx="62" ry="98" fill="url(#pumpkinFar)"/>
-    <ellipse cx="610" cy="648" rx="92" ry="126" fill="url(#pumpkinSide)"/>
-    <ellipse cx="512" cy="648" rx="160" ry="138" fill="url(#pumpkinCenter)"/>
+    <ellipse cx="318" cy="654" rx="55" ry="94" fill="url(#pumpkinFar)" stroke="#7c2d12" stroke-opacity="0.45" stroke-width="4"/>
+    <ellipse cx="386" cy="650" rx="96" ry="130" fill="url(#pumpkinSide)" stroke="#7c2d12" stroke-opacity="0.45" stroke-width="4"/>
+    <ellipse cx="642" cy="654" rx="55" ry="94" fill="url(#pumpkinFar)" stroke="#7c2d12" stroke-opacity="0.45" stroke-width="4"/>
+    <ellipse cx="574" cy="650" rx="96" ry="130" fill="url(#pumpkinSide)" stroke="#7c2d12" stroke-opacity="0.45" stroke-width="4"/>
+    <ellipse cx="480" cy="648" rx="168" ry="150" fill="url(#pumpkinCenter)" stroke="#7c2d12" stroke-opacity="0.45" stroke-width="4"/>
 
     <!-- Ridges -->
-    <g fill="none" stroke="#7c2d12" stroke-opacity="0.30" stroke-width="3" stroke-linecap="round">
-      <path d="M442 530 C420 590 420 710 448 780"/>
-      <path d="M582 530 C604 590 604 710 576 780"/>
-      <path d="M512 520 C512 600 512 720 512 786"/>
+    <g fill="none" stroke="#7c2d12" stroke-opacity="0.30" stroke-width="4" stroke-linecap="round">
+      <path d="M410 516 C386 590 386 720 416 792"/>
+      <path d="M550 516 C574 590 574 720 544 792"/>
+      <path d="M480 504 C480 596 480 722 480 800"/>
     </g>
 
     <!-- Highlight -->
-    <ellipse cx="460" cy="590" rx="54" ry="28" fill="#fdba74" opacity="0.34" transform="rotate(-24 460 590)"/>
+    <ellipse cx="420" cy="574" rx="54" ry="28" fill="#fdba74" opacity="0.34" transform="rotate(-24 420 574)"/>
 
     <!-- Stem and leaf -->
-    <path d="M506 528 C496 484 514 450 548 438 C536 468 538 498 546 528 Z" fill="url(#stem)"/>
-    <path d="M540 462 C574 436 614 444 632 466 C596 480 562 480 540 462 Z" fill="#22c55e" opacity="0.92"/>
+    <path d="M474 506 C462 458 480 424 516 412 C504 444 506 476 514 508 Z" fill="url(#stem)"/>
+    <path d="M508 438 C544 410 588 418 608 442 C568 456 532 456 508 438 Z" fill="#22c55e"/>
   </g>
 
-  <!-- Small sparks -->
-  <circle cx="288" cy="560" r="5" fill="#fdba74" opacity="0.7"/>
-  <circle cx="256" cy="620" r="3" fill="#fdba74" opacity="0.45"/>
-  <circle cx="742" cy="748" r="4" fill="#4ade80" opacity="0.55"/>
+  <!-- Prometheus flame badge: flame mark from the official Prometheus logo
+       (https://prometheus.io, Apache-2.0). Prometheus is a trademark of its owners. -->
+  <g>
+    <circle cx="780" cy="316" r="186" fill="#22c55e" opacity="0.07"/>
+    <circle cx="780" cy="316" r="164" fill="#0b1220" fill-opacity="0.96" stroke="#22c55e" stroke-opacity="0.30" stroke-width="4"/>
+    <g transform="translate(641 177) scale(2.45)">
+      <path d="M56.667 0C25.372 0 0 25.369 0 56.665c0 31.295 25.372 56.666 56.667 56.666s56.666-25.371 56.666-56.666C113.333 25.369 87.961 0 56.667 0Zm0 106.055c-8.904 0-16.123-5.948-16.123-13.283H72.79c0 7.334-7.219 13.283-16.123 13.283zm26.63-17.682H30.034v-9.658h53.264v9.658zm-.191-14.629h-52.92c-.176-.203-.356-.403-.526-.609-5.452-6.62-6.736-10.076-7.983-13.598-.021-.116 6.611 1.355 11.314 2.413 0 0 2.42.56 5.958 1.205-3.397-3.982-5.414-9.044-5.414-14.218 0-11.359 8.712-21.285 5.569-29.308 3.059.249 6.331 6.456 6.552 16.161 3.252-4.494 4.613-12.701 4.613-17.733 0-5.21 3.433-11.262 6.867-11.469-3.061 5.045.793 9.37 4.219 20.099 1.285 4.03 1.121 10.812 2.113 15.113.329-8.933 1.865-21.967 7.532-26.467-2.5 5.667.37 12.758 2.333 16.167C76.5 37 78.42 41.167 78.42 49.048c0 5.284-1.951 10.259-5.242 14.148 3.742-.702 6.326-1.335 6.326-1.335l12.152-2.371c.001-.001-1.765 7.261-8.55 14.254z" fill="#e6522c"/>
+    </g>
+  </g>
 </svg>
