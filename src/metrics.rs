@@ -235,8 +235,8 @@ pub fn render(server: &Server, config: &Config, stats: &Stats) -> String {
     let server_tick = stats.server_tick.load(std::sync::atomic::Ordering::Relaxed);
     r.gauge(
         "minecraft_server_uptime_seconds",
-        "Seconds since the server started ticking.",
-        server_tick as f64 / 20.0,
+        "Seconds since the server started, measured with a monotonic wall clock so low TPS does not make it fall behind.",
+        stats.uptime_seconds(),
     );
     r.counter(
         "minecraft_server_ticks_total",
@@ -306,10 +306,14 @@ pub fn render(server: &Server, config: &Config, stats: &Stats) -> String {
         worlds.len(),
     );
 
-    let mut world_player_counts: BTreeMap<String, u32> = BTreeMap::new();
+    // Several worlds (for example the default overworld, nether and end) can
+    // share the same folder name, so the world name alone is not unique. Key
+    // by name and dimension to count every online player exactly once.
+    let mut world_player_counts: BTreeMap<(String, String), u32> = BTreeMap::new();
     for player in &players {
-        let world_name = player.get_world().get_name();
-        *world_player_counts.entry(world_name).or_insert(0) += 1;
+        let world = player.get_world();
+        let key = (world.get_name(), world.get_dimension());
+        *world_player_counts.entry(key).or_insert(0) += 1;
     }
 
     r.help(
@@ -360,7 +364,10 @@ pub fn render(server: &Server, config: &Config, stats: &Stats) -> String {
         r.sample(
             "minecraft_world_players",
             &labels,
-            world_player_counts.get(&world_name).copied().unwrap_or(0),
+            world_player_counts
+                .get(&(world_name.clone(), dimension.clone()))
+                .copied()
+                .unwrap_or(0),
         );
         if config.collect_entities {
             r.sample(

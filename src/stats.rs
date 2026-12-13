@@ -75,6 +75,8 @@ pub struct Stats {
     tick_buckets: [AtomicU64; BUCKET_COUNT],
     /// Tick-counter samples used to calculate actual TPS.
     tick_rate: Mutex<TickRateHistory>,
+    /// Wall-clock anchor for the uptime gauge, set on the first observed tick.
+    uptime: Mutex<Option<UptimeAnchor>>,
 
     /// Number of `/metrics` scrapes served.
     pub scrapes: AtomicU64,
@@ -114,6 +116,25 @@ struct SysCache {
 struct TickSample {
     at: Instant,
     tick: u64,
+}
+
+/// Ties the server tick counter to the monotonic clock so uptime can keep
+/// advancing with wall-clock time even when TPS drops.
+#[derive(Clone, Copy)]
+struct UptimeAnchor {
+    at: Instant,
+    tick: u64,
+}
+
+impl UptimeAnchor {
+    /// Seconds since the server started.
+    ///
+    /// The tick count at the anchor estimates time before the plugin loaded;
+    /// afterwards elapsed wall-clock time is used, so a stalled tick loop does
+    /// not freeze the gauge.
+    fn seconds_at(self, now: Instant) -> f64 {
+        self.tick as f64 / 20.0 + now.saturating_duration_since(self.at).as_secs_f64()
+    }
 }
 
 #[derive(Default)]
@@ -196,6 +217,7 @@ impl Stats {
             tick_sum_nanos: AtomicU64::new(0),
             tick_buckets: std::array::from_fn(|_| AtomicU64::new(0)),
             tick_rate: Mutex::new(TickRateHistory::default()),
+            uptime: Mutex::new(None),
             scrapes: AtomicU64::new(0),
             requests: AtomicU64::new(0),
             errors: AtomicU64::new(0),
@@ -252,6 +274,7 @@ impl Stats {
     pub fn observe_tick(&self, tick: i32, duration_nanos: i64) {
         let nanos = duration_nanos.max(0) as u64;
         let tick = tick.max(0) as u64;
+        let now = Instant::now();
         self.ticks.fetch_add(1, Ordering::Relaxed);
         self.server_tick.store(tick, Ordering::Relaxed);
         self.tick_sum_nanos.fetch_add(nanos, Ordering::Relaxed);
@@ -259,7 +282,11 @@ impl Stats {
         self.tick_rate
             .lock()
             .unwrap_or_else(|e| e.into_inner())
-            .record(Instant::now(), tick);
+            .record(now, tick);
+        self.uptime
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get_or_insert(UptimeAnchor { at: now, tick });
 
         let millis = nanos / 1_000_000;
         let index = TICK_BUCKETS
@@ -275,6 +302,16 @@ impl Stats {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .tps(Instant::now(), TPS_WINDOW)
+    }
+
+    /// Returns seconds since the server started, based on wall-clock time
+    /// rather than the number of completed ticks.
+    pub fn uptime_seconds(&self) -> f64 {
+        let now = Instant::now();
+        self.uptime
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .map_or(0.0, |anchor| anchor.seconds_at(now))
     }
 
     /// Writes the `minecraft_server_tick_duration_seconds` histogram.
@@ -330,6 +367,20 @@ mod tests {
         assert!(text.contains("minecraft_server_tick_duration_seconds_bucket{le=\"+Inf\"} 3"));
         assert!(text.contains("minecraft_server_tick_duration_seconds_count 3"));
         assert_eq!(stats.server_tick.load(Ordering::Relaxed), 3);
+    }
+
+    #[test]
+    fn uptime_uses_wall_clock_not_tick_count() {
+        let base = Instant::now();
+        let anchor = UptimeAnchor {
+            at: base,
+            tick: 100, // five seconds of ticks before the anchor
+        };
+
+        // Ten wall-clock seconds later the server is still 15 seconds old,
+        // even if the tick loop has stopped completely.
+        let uptime = anchor.seconds_at(base + Duration::from_secs(10));
+        assert!((uptime - 15.0).abs() < f64::EPSILON);
     }
 
     #[test]

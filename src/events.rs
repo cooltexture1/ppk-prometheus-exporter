@@ -10,9 +10,13 @@ use pumpkin_plugin_api::{
         BlockBreakEvent, BlockPlaceEvent, PlayerChatEvent, PlayerCommandSendEvent, PlayerJoinEvent,
         PlayerLeaveEvent, ServerTickEndEvent,
     },
-    wit::pumpkin::plugin::event::{
-        BlockBreakEventData, BlockPlaceEventData, PlayerChatEventData, PlayerCommandSendEventData,
-        PlayerJoinEventData, PlayerLeaveEventData, ServerTickEndEventData,
+    wit::pumpkin::plugin::{
+        event::{
+            BlockBreakEventData, BlockPlaceEventData, PlayerChatEventData,
+            PlayerCommandSendEventData, PlayerJoinEventData, PlayerLeaveEventData,
+            ServerTickEndEventData,
+        },
+        text::TextComponent,
     },
 };
 
@@ -31,7 +35,25 @@ macro_rules! counter_handler {
     };
 }
 
-counter_handler!(JoinHandler, PlayerJoinEvent, PlayerJoinEventData, joins);
+/// Counts joins and, while per-player metrics are enabled, tells the joining
+/// player what the server records about them.
+pub struct JoinHandler {
+    pub stats: Arc<Stats>,
+    pub notice: Option<String>,
+}
+
+impl EventHandler<PlayerJoinEvent> for JoinHandler {
+    fn handle(&self, _server: Server, event: PlayerJoinEventData) -> PlayerJoinEventData {
+        self.stats.joins.fetch_add(1, Ordering::Relaxed);
+        if let Some(notice) = &self.notice {
+            event
+                .player
+                .send_system_message(TextComponent::text(notice), false);
+        }
+        event
+    }
+}
+
 counter_handler!(LeaveHandler, PlayerLeaveEvent, PlayerLeaveEventData, leaves);
 counter_handler!(ChatHandler, PlayerChatEvent, PlayerChatEventData, chats);
 counter_handler!(

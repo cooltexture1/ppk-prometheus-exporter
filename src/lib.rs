@@ -52,7 +52,7 @@ impl Plugin for PrometheusExporter {
             name: "ppk-prometheus-exporter".into(),
             version: env!("CARGO_PKG_VERSION").into(),
             authors: vec!["ppk".into()],
-            description: "Exposes Pumpkin server metrics in Prometheus format over HTTP".into(),
+            description: "Prometheus metrics for Pumpkin over a local HTTP endpoint. Per-player metrics are opt-in; no data is sent to the plugin author.".into(),
             dependencies: vec![],
             permissions: vec![
                 permissions::NETWORK_TCP.to_string(),
@@ -74,13 +74,17 @@ impl Plugin for PrometheusExporter {
 
         let stats = Arc::new(Stats::new());
         stats.refresh_sys_info(&context.get_server());
+        let notice = config.join_notice();
         let http = Arc::new(HttpServer::bind(config, stats.clone()).map_err(|e| {
             error!("could not start HTTP server: {e}");
             e
         })?);
 
         context.register_event_handler::<PlayerJoinEvent, _>(
-            events::JoinHandler(stats.clone()),
+            events::JoinHandler {
+                stats: stats.clone(),
+                notice,
+            },
             EventPriority::Low,
             false,
         )?;

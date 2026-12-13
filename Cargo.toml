@@ -2,7 +2,7 @@
 name = "ppk-prometheus-exporter"
 version = "0.1.0"
 edition = "2024"
-description = "Prometheus metrics exporter for Pumpkin Minecraft servers"
+description = "Prometheus metrics exporter for Pumpkin Minecraft servers with opt-in per-player metrics and no external telemetry"
 license = "GPL-3.0-only"
 
 [dependencies]
