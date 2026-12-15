@@ -291,23 +291,23 @@ set `metadata.project` to a project that exists on your Perses instance.
 
 ## Build
 
-Requirements: Rust and the `wasm32-wasip2` target.
+Requirements: Rust and the `wasm32-wasip3` target.
 
 ```bash
-rustup target add wasm32-wasip2
+rustup target add wasm32-wasip3
 cargo build --release
 ```
 
 `.cargo/config.toml` sets the target, so the plugin is written to:
 
 ```text
-target/wasm32-wasip2/release/ppk_prometheus_exporter.wasm
+target/wasm32-wasip3/release/ppk_prometheus_exporter.wasm
 ```
 
 For development builds without the target flag:
 
 ```bash
-cargo build --target wasm32-wasip2
+cargo build --target wasm32-wasip3
 ```
 
 Unit tests cover config parsing, the metric text renderer and HTTP request
@@ -318,7 +318,7 @@ host target:
 cargo test --target x86_64-unknown-linux-gnu
 ```
 
-Tested with Pumpkin `0.2.2+26.3-26.60` and `pumpkin-plugin-api` `0.2.1`.
+Tested with Pumpkin `0.3.0+26.4-26.70` and `pumpkin-plugin-api` `0.3.0`.
 
 ## License
 

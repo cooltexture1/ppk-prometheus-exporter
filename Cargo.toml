@@ -6,7 +6,7 @@ description = "Prometheus metrics exporter for Pumpkin Minecraft servers with op
 license = "GPL-3.0-only"
 
 [dependencies]
-pumpkin-plugin-api = "0.2.1"
+pumpkin-plugin-api = "0.3.0"
 tracing = "0.1"
 serde = { version = "1", features = ["derive"] }
 toml = { version = "0.9", default-features = false, features = ["parse", "serde"] }

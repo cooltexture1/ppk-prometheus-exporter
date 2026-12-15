@@ -23,8 +23,7 @@ use pumpkin_plugin_api::{
         BlockBreakEvent, BlockPlaceEvent, EventPriority, PlayerChatEvent, PlayerCommandSendEvent,
         PlayerJoinEvent, PlayerLeaveEvent, ServerTickEndEvent,
     },
-    permissions,
-    scheduler::SchedulerExt,
+    permissions, scheduler,
 };
 use tracing::{error, info};
 
@@ -64,7 +63,7 @@ impl Plugin for PrometheusExporter {
         }
     }
 
-    fn on_load(&self, context: Context) -> pumpkin_plugin_api::Result<()> {
+    async fn on_load(&self, context: Context) -> pumpkin_plugin_api::Result<()> {
         let data_folder = context.get_data_folder();
         let config = config::load(&data_folder);
         info!(
@@ -87,41 +86,44 @@ impl Plugin for PrometheusExporter {
             },
             EventPriority::Low,
             false,
-        )?;
+        );
         context.register_event_handler::<PlayerLeaveEvent, _>(
             events::LeaveHandler(stats.clone()),
             EventPriority::Low,
             false,
-        )?;
+        );
         context.register_event_handler::<PlayerChatEvent, _>(
             events::ChatHandler(stats.clone()),
             EventPriority::Low,
             false,
-        )?;
+        );
         context.register_event_handler::<PlayerCommandSendEvent, _>(
             events::CommandHandler(stats.clone()),
             EventPriority::Low,
             false,
-        )?;
+        );
         context.register_event_handler::<BlockBreakEvent, _>(
             events::BlockBreakHandler(stats.clone()),
             EventPriority::Low,
             false,
-        )?;
+        );
         context.register_event_handler::<BlockPlaceEvent, _>(
             events::BlockPlaceHandler(stats.clone()),
             EventPriority::Low,
             false,
-        )?;
+        );
         context.register_event_handler::<ServerTickEndEvent, _>(
             events::TickHandler(stats),
             EventPriority::Low,
             false,
-        )?;
+        );
 
         let task_http = http.clone();
-        let task_id = context.schedule_repeating_task(1, 1, move |server| {
-            task_http.tick(&server);
+        let task_id = scheduler::schedule_repeating_task(1, 1, move |server| {
+            let task_http = task_http.clone();
+            async move {
+                task_http.tick(&server);
+            }
         });
 
         info!(
@@ -133,14 +135,14 @@ impl Plugin for PrometheusExporter {
         Ok(())
     }
 
-    fn on_unload(&self, _context: Context) -> pumpkin_plugin_api::Result<()> {
+    async fn on_unload(&self, _context: Context) -> pumpkin_plugin_api::Result<()> {
         if let Some(runtime) = self
             .runtime
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .take()
         {
-            pumpkin_plugin_api::scheduler::cancel_task(runtime.task_id);
+            scheduler::cancel_task(runtime.task_id);
             runtime.http.shutdown();
         }
         info!("ppk-prometheus-exporter unloaded");

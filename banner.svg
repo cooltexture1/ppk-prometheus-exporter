@@ -93,7 +93,7 @@
       <text x="434" y="291" text-anchor="middle" fill="#cbd5e1">WORLDS</text>
     </g>
 
-    <text x="80" y="574" fill="#64748b" font-size="13">WebAssembly plugin · Pumpkin 26.3 · GET /metrics</text>
+    <text x="80" y="574" fill="#64748b" font-size="13">WebAssembly plugin · Pumpkin 26.4 · GET /metrics</text>
   </g>
 
   <!-- Metrics card -->
