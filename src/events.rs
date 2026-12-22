@@ -7,8 +7,8 @@ use std::sync::{Arc, atomic::Ordering};
 use pumpkin_plugin_api::{
     EventHandler, EventRef, Server, TextComponent,
     events::{
-        BlockBreakEvent, BlockPlaceEvent, PlayerChatEvent, PlayerCommandSendEvent, PlayerJoinEvent,
-        PlayerLeaveEvent, ServerTickEndEvent,
+        BlockBreakEvent, BlockPlaceEvent, PlayerChatEvent, PlayerCommandPreprocessEvent,
+        PlayerJoinEvent, PlayerLeaveEvent, ServerTickEndEvent,
     },
 };
 
@@ -48,7 +48,11 @@ impl EventHandler<PlayerJoinEvent> for JoinHandler {
 
 counter_handler!(LeaveHandler, PlayerLeaveEvent, leaves);
 counter_handler!(ChatHandler, PlayerChatEvent, chats);
-counter_handler!(CommandHandler, PlayerCommandSendEvent, commands);
+counter_handler!(
+    CommandPreprocessHandler,
+    PlayerCommandPreprocessEvent,
+    commands
+);
 counter_handler!(BlockBreakHandler, BlockBreakEvent, block_breaks);
 counter_handler!(BlockPlaceHandler, BlockPlaceEvent, block_places);
 

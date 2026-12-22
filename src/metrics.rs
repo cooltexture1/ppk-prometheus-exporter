@@ -505,7 +505,7 @@ pub fn render(server: &Server, config: &Config, stats: &Stats) -> String {
     );
     r.counter(
         "minecraft_commands_total",
-        "Commands sent by players since the plugin loaded.",
+        "Commands run by players since the plugin loaded.",
         stats.commands.load(Relaxed),
     );
     r.counter(

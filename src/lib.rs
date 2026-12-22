@@ -20,8 +20,8 @@ use std::sync::{Arc, Mutex};
 use pumpkin_plugin_api::{
     Context, Plugin, PluginMetadata,
     events::{
-        BlockBreakEvent, BlockPlaceEvent, EventPriority, PlayerChatEvent, PlayerCommandSendEvent,
-        PlayerJoinEvent, PlayerLeaveEvent, ServerTickEndEvent,
+        BlockBreakEvent, BlockPlaceEvent, EventPriority, PlayerChatEvent,
+        PlayerCommandPreprocessEvent, PlayerJoinEvent, PlayerLeaveEvent, ServerTickEndEvent,
     },
     permissions, scheduler,
 };
@@ -97,8 +97,8 @@ impl Plugin for PrometheusExporter {
             EventPriority::Low,
             false,
         );
-        context.register_event_handler::<PlayerCommandSendEvent, _>(
-            events::CommandHandler(stats.clone()),
+        context.register_event_handler::<PlayerCommandPreprocessEvent, _>(
+            events::CommandPreprocessHandler(stats.clone()),
             EventPriority::Low,
             false,
         );

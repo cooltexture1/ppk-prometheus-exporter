@@ -120,7 +120,7 @@ you.
 | `minecraft_player_joins_total` | counter | | Player joins since load. |
 | `minecraft_player_leaves_total` | counter | | Player leaves since load. |
 | `minecraft_chat_messages_total` | counter | | Chat messages since load. |
-| `minecraft_commands_total` | counter | | Commands since load. |
+| `minecraft_commands_total` | counter | | Commands run by players since load. |
 | `minecraft_block_breaks_total` | counter | | Blocks broken since load. |
 | `minecraft_block_places_total` | counter | | Blocks placed since load. |
 | `minecraft_system_cpu_count` | gauge | | Logical CPUs. |

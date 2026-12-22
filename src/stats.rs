@@ -58,7 +58,7 @@ pub struct Stats {
     pub leaves: AtomicU64,
     /// Chat messages sent by players.
     pub chats: AtomicU64,
-    /// Commands sent by players.
+    /// Commands run by players.
     pub commands: AtomicU64,
     /// Blocks broken.
     pub block_breaks: AtomicU64,
